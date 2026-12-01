@@ -1,9 +1,9 @@
 import React, { useEffect } from 'react';
 import { useLocation } from 'react-router-dom'; // 👈 Importamos useLocation
 import Navbar from '../../componentes/Nav/nav';
-import Hero from '../../componentes/Hero/Hero';
-import ComoFunciona from '../../componentes/ComoFunciona/ComoFunciona';
-import Beneficios from '../../componentes/Beneficios/Beneficios';
+import Hero from '../../componentes/Hero/hero';
+import ComoFunciona from '../../componentes/ComoFunciona/comofunciona';
+import Beneficios from '../../componentes/beneficios/Beneficios';
 import Formularios from '../../componentes/Formularios/formularios';
 
 const Home = () => {
