@@ -85,7 +85,7 @@ const Inicio = () => {
     }
   };
 
-  const urlBase = "http://192.168.100.12:5173";
+  const urlBase = window.location.origin;
 
   return (
     <div className="min-h-screen bg-gray-50 py-6 sm:py-10 px-3 sm:px-6 lg:px-8">
