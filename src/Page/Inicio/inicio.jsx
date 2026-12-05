@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { User, Heart, Phone, Mail, Shield, PlusCircle, Pencil, X, LogOut, Download } from 'lucide-react';
+import { User, Heart, Phone, Mail, Shield, PlusCircle, Pencil, X, LogOut, Edit } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import QRCode from 'react-qr-code';
 import FormularioInfo from '../../componentes/Formularios/AgregarInfo'; 
+import FormularioPerfil from '../../componentes/Formularios/FormularioPerfil'; 
 import { obtenerPerfilUsuario } from '../../Api/ApiPerfil'; 
 import { getMiInformacionQr } from '../../Api/ApiQr'; 
 
@@ -15,7 +15,8 @@ const Inicio = () => {
   const [errorPerfil, setErrorPerfil] = useState("");
   const [userName, setUserName] = useState("Usuario");
   
-  const [mostrarFormulario, setMostrarFormulario] = useState(false);
+  const [mostrarFormularioInfo, setMostrarFormularioInfo] = useState(false);
+  const [mostrarFormularioPerfil, setMostrarFormularioPerfil] = useState(false);
   const [formVisible, setFormVisible] = useState(false);
 
   const cargarPerfil = async () => {
@@ -40,7 +41,8 @@ const Inicio = () => {
 
   const handleSuccess = () => {
     setEditando(null); 
-    setMostrarFormulario(false);
+    setMostrarFormularioInfo(false);
+    setMostrarFormularioPerfil(false);
     setFormVisible(false);
     cargarPerfil(); 
   };
@@ -49,13 +51,14 @@ const Inicio = () => {
     setFormVisible(false);
     setTimeout(() => {
       setEditando(null);
-      setMostrarFormulario(false);
+      setMostrarFormularioInfo(false);
+      setMostrarFormularioPerfil(false);
     }, 300);
   };
 
   const handleEditClick = (info) => {
     setEditando(info);
-    setMostrarFormulario(true);
+    setMostrarFormularioInfo(true);
     setTimeout(() => setFormVisible(true), 50); 
   };
 
@@ -63,29 +66,6 @@ const Inicio = () => {
     localStorage.removeItem("token");
     navigate("/login");
   };
-
-  const descargarQR = () => {
-    const svg = document.querySelector('.qr-code-container svg');
-    if (svg) {
-      const svgData = new XMLSerializer().serializeToString(svg);
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-      const img = new Image();
-      img.onload = () => {
-        canvas.width = img.width;
-        canvas.height = img.height;
-        ctx.drawImage(img, 0, 0);
-        const pngFile = canvas.toDataURL("image/png");
-        const downloadLink = document.createElement("a");
-        downloadLink.download = `QR-${perfil.public_code}.png`;
-        downloadLink.href = `${pngFile}`;
-        downloadLink.click();
-      };
-      img.src = "data:image/svg+xml;base64," + btoa(svgData);
-    }
-  };
-
-  const urlBase = window.location.origin;
 
   return (
     <div className="min-h-screen bg-gray-50 py-6 sm:py-10 px-3 sm:px-6 lg:px-8">
@@ -103,19 +83,28 @@ const Inicio = () => {
             </p>
           </div>
           
-          <button 
-            onClick={handleLogout}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg shadow-sm hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors w-full sm:w-auto justify-center"
-          >
-            <LogOut size={18} />
-            <span className="font-semibold text-sm">Cerrar Sesión</span>
-          </button>
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <button 
+              onClick={() => setMostrarFormularioPerfil(true)}
+              className="flex items-center justify-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-lg shadow-sm hover:bg-slate-800 transition-colors flex-1 sm:flex-none"
+            >
+              <Edit size={18} />
+              <span className="font-semibold text-sm">Editar Perfil</span>
+            </button>
+            <button 
+              onClick={handleLogout}
+              className="flex items-center justify-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg shadow-sm hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors flex-1 sm:flex-none"
+            >
+              <LogOut size={18} />
+              <span className="font-semibold text-sm">Salir</span>
+            </button>
+          </div>
         </div>
 
         <div className="relative min-h-[500px]">
           
           {/* TARJETA DE PERFIL */}
-          <div className={`transition-all duration-500 ease-in-out ${mostrarFormulario ? 'hidden sm:opacity-0 sm:scale-95 sm:pointer-events-none' : 'opacity-100 scale-100'}`}>
+          <div className={`transition-all duration-500 ease-in-out ${(mostrarFormularioInfo || mostrarFormularioPerfil) ? 'hidden sm:opacity-0 sm:scale-95 sm:pointer-events-none' : 'opacity-100 scale-100'}`}>
             <div className="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
               
               <div className="bg-slate-900 p-5 sm:p-8 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6">
@@ -200,10 +189,10 @@ const Inicio = () => {
                           Detalle de Información Adicional
                         </h3>
                         
-                        {!mostrarFormulario && !editando && (
+                        {!mostrarFormularioInfo && !editando && (
                           <button 
                             onClick={() => {
-                              setMostrarFormulario(true);
+                              setMostrarFormularioInfo(true);
                               setTimeout(() => setFormVisible(true), 50);
                             }}
                             className="text-xs sm:text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 flex items-center gap-1 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg transition-colors"
@@ -218,8 +207,8 @@ const Inicio = () => {
                            {perfil.additional_info.map(info => (
                              <div key={info.id} className="bg-gray-50 p-3 sm:p-4 rounded-xl border border-gray-100 flex justify-between items-center group">
                                <div>
-                                 <p className="text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider mb-0.5">{info.value}</p>
-                                 <p className="font-semibold text-slate-800 text-sm uppercase">{info.field_name}</p>
+                                 <p className="text-[10px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider mb-0.5">{info.field_name}</p>
+                                 <p className="font-semibold text-slate-800 text-sm uppercase">{info.value}</p>
                                </div>
                                <button 
                                  onClick={() => handleEditClick(info)}
@@ -238,49 +227,15 @@ const Inicio = () => {
                       )}
                     </div>
 
-                    {/* Sección QR */}
-                    <div className="pt-5 sm:pt-6 border-t border-gray-200">
-                      <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
-                        <Shield size={18} className="text-gray-400" />
-                        Tu Código QR de Emergencia
-                      </h3>
-                      <div className="flex flex-col sm:flex-row items-center gap-6 bg-gray-50 p-6 rounded-2xl border border-gray-200">
-                        <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 qr-code-container">
-                          <QRCode 
-                            value={`${urlBase}/qr/${perfil.public_code}`} 
-                            size={160} 
-                            level="H"
-                            fgColor="#0f172a"
-                          />
-                        </div>
-                        <div className="text-center sm:text-left flex-1">
-                          <p className="text-sm text-gray-600 mb-2">
-                            Escanea este código para acceder a tu información de emergencia pública.
-                          </p>
-                          <p className="text-xs font-mono bg-gray-200 text-gray-700 px-2 py-1 rounded inline-block mb-4 uppercase">
-                            Código: {perfil.public_code}
-                          </p>
-                          <div>
-                            <button 
-                              onClick={descargarQR}
-                              className="flex items-center gap-2 text-sm font-semibold text-slate-700 hover:text-slate-900 bg-white px-4 py-2 rounded-lg border border-gray-300 shadow-sm transition-colors w-full sm:w-auto justify-center"
-                            >
-                              <Download size={16} /> Descargar QR
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
                   </div>
                 ) : null}
               </div>
             </div>
           </div>
 
-          {/* FORMULARIO EN DESKTOP */}
-          <div className={`hidden sm:block transition-all duration-500 ease-in-out ${mostrarFormulario ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 -translate-y-4 pointer-events-none absolute top-0 left-0 w-full'}`}>
-             {mostrarFormulario && (
+          {/* FORMULARIO DE INFO ADICIONAL EN DESKTOP */}
+          <div className={`hidden sm:block transition-all duration-500 ease-in-out ${mostrarFormularioInfo ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 -translate-y-4 pointer-events-none absolute top-0 left-0 w-full'}`}>
+             {mostrarFormularioInfo && (
               <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 sm:p-8 relative">
                  <button 
                     onClick={handleCancel}
@@ -298,15 +253,28 @@ const Inicio = () => {
              )}
           </div>
 
+          {/* FORMULARIO DE PERFIL EN DESKTOP (Sin la X extra) */}
+          <div className={`hidden sm:block transition-all duration-500 ease-in-out ${mostrarFormularioPerfil ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 -translate-y-4 pointer-events-none absolute top-0 left-0 w-full'}`}>
+             {mostrarFormularioPerfil && (
+              <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 sm:p-8 relative">
+                  <FormularioPerfil 
+                    perfilActual={perfil}
+                    onSuccess={handleSuccess} 
+                    onCancel={() => setMostrarFormularioPerfil(false)} 
+                  />
+              </div>
+             )}
+          </div>
+
         </div>
       </div>
 
-      {/* FORMULARIO EN MÓVIL */}
-      <div className={`sm:hidden fixed inset-0 z-50 bg-white transition-transform duration-300 ease-in-out ${(mostrarFormulario || editando) ? 'translate-y-0' : 'translate-y-full'}`}>
+      {/* FORMULARIOS EN MÓVIL */}
+      <div className={`sm:hidden fixed inset-0 z-50 bg-white transition-transform duration-300 ease-in-out ${(mostrarFormularioInfo || mostrarFormularioPerfil || editando) ? 'translate-y-0' : 'translate-y-full'}`}>
         <div className="flex flex-col h-full">
           <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-white sticky top-0 z-10">
             <h2 className="text-lg font-bold text-slate-900 uppercase">
-              {editando ? "EDITAR INFORMACIÓN" : "AGREGAR INFORMACIÓN"}
+              {mostrarFormularioPerfil ? "EDITAR PERFIL" : editando ? "EDITAR INFORMACIÓN" : "AGREGAR INFORMACIÓN"}
             </h2>
             <button 
               onClick={handleCancel}
@@ -317,11 +285,19 @@ const Inicio = () => {
           </div>
           
           <div className="flex-1 overflow-y-auto p-4 pb-10 bg-gray-50">
-            <FormularioInfo 
-              infoToEdit={editando} 
-              onSuccess={handleSuccess} 
-              onCancelEdit={handleCancel} 
-            />
+            {mostrarFormularioPerfil ? (
+              <FormularioPerfil 
+                perfilActual={perfil}
+                onSuccess={handleSuccess} 
+                onCancel={handleCancel} 
+              />
+            ) : (
+              <FormularioInfo 
+                infoToEdit={editando} 
+                onSuccess={handleSuccess} 
+                onCancelEdit={handleCancel} 
+              />
+            )}
           </div>
         </div>
       </div>

@@ -1,8 +1,6 @@
 import React from 'react';
 import { 
   QrCode, 
-  MessageCircle, 
-  Headphones, 
   PhoneCall, 
   ShieldCheck, 
   ChevronRight 
@@ -18,24 +16,12 @@ const ComoFunciona = () => {
     },
     {
       num: 2,
-      title: "Se abre",
-      desc: "un chat de WhatsApp empresarial con Call Emergency.",
-      icon: <MessageCircle size={32} className="text-green-500 fill-green-500/20" strokeWidth={1.5} />,
-    },
-    {
-      num: 3,
-      title: "Se notifica",
-      desc: "al contacto de emergencia (sin mostrar números personales).",
-      icon: <Headphones size={32} className="text-slate-900" strokeWidth={1.5} />,
-    },
-    {
-      num: 4,
       title: "Se establece",
       desc: "la comunicación para brindar apoyo y asistencia.",
       icon: <PhoneCall size={32} className="text-slate-900" strokeWidth={1.5} />,
     },
     {
-      num: 5,
+      num: 3,
       title: "Se protege",
       desc: "la privacidad de ambas partes.",
       icon: <ShieldCheck size={32} className="text-slate-900 fill-slate-900/10" strokeWidth={1.5} />,
@@ -59,20 +45,19 @@ const ComoFunciona = () => {
           {/* Línea vertical conectora (solo visible en móvil y tablet) */}
           <div className="absolute left-6 top-10 bottom-10 w-0.5 bg-slate-200 md:hidden z-0"></div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-4 items-start">
+          {/* 👇 Cambiamos a lg:grid-cols-3 para que los 3 pasos queden centrados */}
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-8 lg:gap-12 items-start max-w-4xl mx-auto">
             
             {pasos.map((paso, index) => (
               <div 
                 key={paso.num} 
-                // En móvil: flex-row (icono izquierda, texto derecha)
-                // En PC: flex-col (todo centrado)
                 className="relative flex flex-row lg:flex-col items-start lg:items-center text-left lg:text-center group z-10"
               >
                 
                 {/* Contenedor del Icono y la Bolita */}
                 <div className="relative flex-shrink-0 mr-4 lg:mr-0 mb-0 lg:mb-6 mt-1 lg:mt-4">
                   
-                  {/* Bolita del número (Ajustada para móvil) */}
+                  {/* Bolita del número */}
                   <div className="absolute -top-2 -left-2 lg:-top-4 lg:-left-1/2 lg:translate-x-6 z-20 w-7 h-7 lg:w-10 lg:h-10 bg-red-600 text-white text-xs lg:text-base font-bold rounded-full flex items-center justify-center shadow-md border-2 border-white">
                     {paso.num}
                   </div>
@@ -93,9 +78,9 @@ const ComoFunciona = () => {
                   </p>
                 </div>
 
-                {/* Flecha separadora (Solo en PC) */}
+                {/* Flecha separadora (Solo en PC, entre los 3 pasos) */}
                 {index < pasos.length - 1 && (
-                  <div className="hidden lg:block absolute top-12 -right-6 text-slate-300">
+                  <div className="hidden lg:block absolute top-12 -right-8 text-slate-300">
                     <ChevronRight size={32} strokeWidth={3} />
                   </div>
                 )}

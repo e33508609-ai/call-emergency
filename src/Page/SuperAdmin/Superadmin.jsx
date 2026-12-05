@@ -1,15 +1,14 @@
 import React, { useState } from 'react';
-import { Shield, PlusCircle, LogOut, Building2, Users } from 'lucide-react';
+import { Shield, PlusCircle, LogOut, Building2, ShieldCheck, Contact } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import FormularioEntidad from '../../componentes/Formularios/FormularioEntidad';
 import ListaEntidades from '../../componentes/Tablas/ListaEntidades';
 import ListaUsuarios from '../../componentes/Tablas/ListaUsuarios';
+import ListaContactos from '../../componentes/Tablas/ListaContactos';
 
 export default function RootPanel() {
   const navigate = useNavigate();
   const [mostrarModalEntidad, setMostrarModalEntidad] = useState(false);
-  
-  // 👇 Estado para controlar la pestaña activa (por defecto 'entidades')
   const [pestañaActiva, setPestañaActiva] = useState('entidades');
 
   const handleLogout = () => {
@@ -37,16 +36,12 @@ export default function RootPanel() {
           </button>
         </div>
 
-        {/* =========================================
-            PESTAÑAS (STEPS)
-            ========================================= */}
-        <div className="flex border-b border-gray-200">
+        {/* PESTAÑAS */}
+        <div className="flex border-b border-gray-200 overflow-x-auto">
           <button
             onClick={() => setPestañaActiva('entidades')}
-            className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all duration-300 border-b-2 ${
-              pestañaActiva === 'entidades'
-                ? 'border-red-600 text-red-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all duration-300 border-b-2 whitespace-nowrap ${
+              pestañaActiva === 'entidades' ? 'border-red-600 text-red-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
             }`}
           >
             <Building2 size={18} />
@@ -54,24 +49,29 @@ export default function RootPanel() {
           </button>
           
           <button
-            onClick={() => setPestañaActiva('usuarios')}
-            className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all duration-300 border-b-2 ${
-              pestañaActiva === 'usuarios'
-                ? 'border-red-600 text-red-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            onClick={() => setPestañaActiva('administradores')}
+            className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all duration-300 border-b-2 whitespace-nowrap ${
+              pestañaActiva === 'administradores' ? 'border-red-600 text-red-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
             }`}
           >
-            <Users size={18} />
-            Usuarios
+            <ShieldCheck size={18} />
+            Administradores
+          </button>
+
+          <button
+            onClick={() => setPestañaActiva('contactos')}
+            className={`flex items-center gap-2 px-6 py-4 text-sm font-bold transition-all duration-300 border-b-2 whitespace-nowrap ${
+              pestañaActiva === 'contactos' ? 'border-red-600 text-red-600' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            <Contact size={18} />
+            Contactos
           </button>
         </div>
 
-        {/* =========================================
-            CONTENIDO SEGÚN LA PESTAÑA
-            ========================================= */}
+        {/* CONTENIDO SEGÚN LA PESTAÑA */}
         <div className="animate-fade-in">
           
-          {/* Vista de Entidades */}
           {pestañaActiva === 'entidades' && (
             <div className="space-y-6">
               <div className="flex justify-center">
@@ -86,10 +86,15 @@ export default function RootPanel() {
             </div>
           )}
 
-          {/* Vista de Usuarios */}
-          {pestañaActiva === 'usuarios' && (
+          {pestañaActiva === 'administradores' && (
             <div className="space-y-6">
-              <ListaUsuarios entityId={null} />
+              <ListaUsuarios entityId={null} soloAdministradores={true} />
+            </div>
+          )}
+
+          {pestañaActiva === 'contactos' && (
+            <div className="space-y-6">
+              <ListaContactos />
             </div>
           )}
 
@@ -97,9 +102,7 @@ export default function RootPanel() {
 
       </div>
 
-      {/* =========================================
-          MODAL ENTIDAD (Bottom Sheet en móvil)
-          ========================================= */}
+      {/* MODAL ENTIDAD */}
       {mostrarModalEntidad && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm animate-overlay">
           <div className="relative w-full sm:w-full sm:max-w-3xl h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-y-auto bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl animate-slide-up">
@@ -120,8 +123,6 @@ export default function RootPanel() {
         .animate-fade-in {
           animation: fadeIn 0.3s ease-out forwards;
         }
-
-        /* Overlay: fade sincronizado con el slide */
         @keyframes overlayIn {
           from { opacity: 0; }
           to { opacity: 1; }
@@ -129,8 +130,6 @@ export default function RootPanel() {
         .animate-overlay {
           animation: overlayIn 0.35s ease-out forwards;
         }
-
-        /* Bottom sheet: sube de abajo hacia arriba */
         @keyframes slideUp {
           from { transform: translateY(100%); }
           to { transform: translateY(0); }
@@ -139,8 +138,6 @@ export default function RootPanel() {
           animation: slideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
           will-change: transform;
         }
-
-        /* En desktop el slide es más sutil */
         @media (min-width: 640px) {
           @keyframes slideUpDesktop {
             from { transform: translateY(24px) scale(0.98); opacity: 0; }
