@@ -237,13 +237,17 @@ const Inicio = () => {
           <div className={`hidden sm:block transition-all duration-500 ease-in-out ${mostrarFormularioInfo ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 -translate-y-4 pointer-events-none absolute top-0 left-0 w-full'}`}>
              {mostrarFormularioInfo && (
               <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 sm:p-8 relative">
-                 <button 
-                    onClick={handleCancel}
-                    className="absolute top-4 right-4 z-10 text-gray-400 hover:text-red-600 bg-gray-100 hover:bg-red-50 p-2 rounded-full transition-colors"
-                    title="Cerrar formulario"
-                  >
-                    <X size={20} />
-                  </button>
+                  {/* 👇 X solo visible cuando es modo AGREGAR (no editar) */}
+                  {!editando && (
+                    <button 
+                      onClick={handleCancel}
+                      className="absolute top-4 right-4 z-10 text-gray-400 hover:text-red-600 bg-gray-100 hover:bg-red-50 p-2 rounded-full transition-colors"
+                      title="Cerrar formulario"
+                    >
+                      <X size={20} />
+                    </button>
+                  )}
+
                   <FormularioInfo 
                     infoToEdit={editando} 
                     onSuccess={handleSuccess} 
@@ -253,7 +257,7 @@ const Inicio = () => {
              )}
           </div>
 
-          {/* FORMULARIO DE PERFIL EN DESKTOP (Sin la X extra) */}
+          {/* FORMULARIO DE PERFIL EN DESKTOP */}
           <div className={`hidden sm:block transition-all duration-500 ease-in-out ${mostrarFormularioPerfil ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 -translate-y-4 pointer-events-none absolute top-0 left-0 w-full'}`}>
              {mostrarFormularioPerfil && (
               <div className="bg-white rounded-2xl shadow-lg border border-gray-200 p-6 sm:p-8 relative">
@@ -295,7 +299,8 @@ const Inicio = () => {
               <FormularioInfo 
                 infoToEdit={editando} 
                 onSuccess={handleSuccess} 
-                onCancelEdit={handleCancel} 
+                // 👇 No pasamos onCancelEdit en móvil para evitar la doble X
+                onCancelEdit={undefined} 
               />
             )}
           </div>
